@@ -7833,6 +7833,7 @@ uint8_t WS2812FX::addEffect(uint8_t id, mode_ptr mode_fn, const char *mode_name)
 //   Abstand Ende : Abstand der Rueckkehr-Farbe (0..100 % der Laenge)
 //   Option 1     : am Ende Farbe 3 (Ende)
 //   Option 2     : Start in Weiss statt Farbe 3
+//   Option 3     : Gleiche Abstaende (Blau- und Orange-Zone gleich lang)
 /////////////////////////////////////////////////////////////////////////////
 static inline float hb_clamp01(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
 
@@ -7850,7 +7851,8 @@ uint16_t mode_hoermann_boot(void) {
   const float dur   = 1000.0f + (255 - SEGMENT.speed) * 200.0f;     // ms pro Durchlauf
   const float edge  = 1.0f + SEGMENT.custom1 * (float)len / 1024.0f; // Pixel
   const float gap1  = SEGMENT.intensity * (float)len / 512.0f;       // Pixel
-  const float gap2  = SEGMENT.custom2 * (float)len / 256.0f;         // Pixel
+  // Option 3: Orange-Zone genauso lang wie Blau-Zone (Regler "Abstand" gilt fuer beide)
+  const float gap2  = SEGMENT.check3 ? gap1 : SEGMENT.custom2 * (float)len / 256.0f; // Pixel
   const bool  back  = SEGMENT.check1;
 
   const float fb = t * (float)len / dur;   // Position Front (Farbe 1)
@@ -7872,7 +7874,7 @@ uint16_t mode_hoermann_boot(void) {
   }
   return FRAMETIME;
 }
-static const char _data_FX_MODE_HOERMANN_BOOT[] PROGMEM = "Hoermann Boot@Tempo,Abstand,Weiche Kante,Abstand Ende,,Ende in Farbe 3,Start in Weiss;Front,Folge,Ende;;1;sx=128,ix=64,c1=64,c2=128,o1=1,o2=1";
+static const char _data_FX_MODE_HOERMANN_BOOT[] PROGMEM = "Hoermann Boot@Tempo,Abstand,Weiche Kante,Abstand Ende,,Ende in Farbe 3,Start in Weiss,Gleiche Abstaende;Front,Folge,Ende;;1;sx=128,ix=51,c1=20,c2=26,o1=1,o2=1,o3=1";
 
 /////////////////////////////////////////////////////////////////////////////
 // RGBW Test (Expodium): ganze Leiste nacheinander Rot, Gruen, Blau, Weiss
